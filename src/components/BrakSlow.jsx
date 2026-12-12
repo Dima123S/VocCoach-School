@@ -1,6 +1,6 @@
 import ZestawyStartowe from './ZestawyStartowe.jsx'
 
-function BrakSlow({ teksty, liczbaSlow, onDodajSlowo, onDodajZestaw }) {
+function BrakSlow({ teksty, jezyk, liczbaSlow, onDodajSlowo, onDodajZestaw }) {
   let komunikat = teksty.wszystkoNauczone
   if (liczbaSlow === 0) {
     komunikat = teksty.brakSlow
@@ -12,7 +12,7 @@ function BrakSlow({ teksty, liczbaSlow, onDodajSlowo, onDodajZestaw }) {
       <button type="button" className="btn btn-primary btn-lg w-100 mb-2" onClick={onDodajSlowo}>
         {teksty.dodajSlowo}
       </button>
-      <ZestawyStartowe teksty={teksty} onDodajZestaw={onDodajZestaw} />
+      <ZestawyStartowe teksty={teksty} jezyk={jezyk} onDodajZestaw={onDodajZestaw} />
     </div>
   )
 }

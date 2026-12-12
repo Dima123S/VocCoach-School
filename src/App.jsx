@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { pobierzTeksty } from './i18n.js'
-import { dodajZestaw, ustawProfil, wczytaj, zapisz } from './storage.js'
+import {
+  dodajZestaw,
+  pobierzJezykNauki,
+  ustawJezykNauki,
+  ustawProfil,
+  wczytaj,
+  zapisz,
+} from './storage.js'
 import NawigacjaDolna from './components/NawigacjaDolna.jsx'
 import Start from './pages/Start.jsx'
 import Home from './pages/Home.jsx'
@@ -38,6 +45,10 @@ function App() {
     zmienDane(dodajZestaw(dane, jezyk))
   }
 
+  function zmienJezykNauki(jezyk) {
+    zmienDane(ustawJezykNauki(dane, jezyk))
+  }
+
   function edytujSlowo(id) {
     setEdytowaneId(id)
     setStrona('edycja')
@@ -48,11 +59,19 @@ function App() {
   }
 
   const teksty = pobierzTeksty(dane.profil.jezykInterfejsu)
+  const jezykNauki = pobierzJezykNauki(dane)
 
   let zawartosc = null
   if (strona === 'home') {
     zawartosc = (
-      <Home dane={dane} teksty={teksty} onIdz={idzDo} onDodajZestaw={dodajGotowyZestaw} />
+      <Home
+        dane={dane}
+        teksty={teksty}
+        jezykNauki={jezykNauki}
+        onZmienJezykNauki={zmienJezykNauki}
+        onIdz={idzDo}
+        onDodajZestaw={dodajGotowyZestaw}
+      />
     )
   }
   if (strona === 'cwicz') {
@@ -60,6 +79,7 @@ function App() {
       <Practice
         dane={dane}
         teksty={teksty}
+        jezykNauki={jezykNauki}
         onZmien={zmienDane}
         onIdz={idzDo}
         onDodajZestaw={dodajGotowyZestaw}
@@ -71,6 +91,7 @@ function App() {
       <Quiz
         dane={dane}
         teksty={teksty}
+        jezykNauki={jezykNauki}
         onZmien={zmienDane}
         onIdz={idzDo}
         onDodajZestaw={dodajGotowyZestaw}
@@ -82,6 +103,8 @@ function App() {
       <Words
         dane={dane}
         teksty={teksty}
+        jezykNauki={jezykNauki}
+        onZmienJezykNauki={zmienJezykNauki}
         onZmien={zmienDane}
         onDodaj={() => idzDo('dodaj')}
         onEdytuj={edytujSlowo}
@@ -93,6 +116,7 @@ function App() {
       <AddWord
         dane={dane}
         teksty={teksty}
+        jezykNauki={jezykNauki}
         edytowane={null}
         onZmien={zmienDane}
         onGotowe={() => idzDo('slowka')}
@@ -106,6 +130,7 @@ function App() {
         key={edytowaneId}
         dane={dane}
         teksty={teksty}
+        jezykNauki={jezykNauki}
         edytowane={edytowane}
         onZmien={zmienDane}
         onGotowe={() => idzDo('slowka')}

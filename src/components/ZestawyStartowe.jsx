@@ -1,21 +1,17 @@
-function ZestawyStartowe({ teksty, onDodajZestaw }) {
+function ZestawyStartowe({ teksty, jezyk, onDodajZestaw }) {
+  let tekstPrzycisku = teksty.zestawEn
+  if (jezyk === 'pl') {
+    tekstPrzycisku = teksty.zestawPl
+  }
+
   return (
-    <div>
-      <button
-        type="button"
-        className="btn btn-outline-primary btn-lg w-100 mb-2"
-        onClick={() => onDodajZestaw('en')}
-      >
-        {teksty.zestawEn}
-      </button>
-      <button
-        type="button"
-        className="btn btn-outline-primary btn-lg w-100"
-        onClick={() => onDodajZestaw('pl')}
-      >
-        {teksty.zestawPl}
-      </button>
-    </div>
+    <button
+      type="button"
+      className="btn btn-outline-primary btn-lg w-100"
+      onClick={() => onDodajZestaw(jezyk)}
+    >
+      {tekstPrzycisku}
+    </button>
   )
 }
 

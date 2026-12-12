@@ -88,8 +88,28 @@ export function eksportujJson(dane) {
   return JSON.stringify(dane, null, 2)
 }
 
+export function pobierzJezykNauki(dane) {
+  if (dane.profil !== null && dane.profil.jezykNauki === 'pl') {
+    return 'pl'
+  }
+  return 'en'
+}
+
+export function slowaJezyka(dane, jezyk) {
+  return dane.slowa.filter((slowo) => slowo.jezyk === jezyk)
+}
+
 export function ustawProfil(dane, imie, jezykInterfejsu) {
-  return { ...dane, profil: { imie: imie, jezykInterfejsu: jezykInterfejsu } }
+  const profil = {
+    imie: imie,
+    jezykInterfejsu: jezykInterfejsu,
+    jezykNauki: pobierzJezykNauki(dane),
+  }
+  return { ...dane, profil: profil }
+}
+
+export function ustawJezykNauki(dane, jezykNauki) {
+  return { ...dane, profil: { ...dane.profil, jezykNauki: jezykNauki } }
 }
 
 function noweSlowo(slowo, jezyk, zdanie, numer) {

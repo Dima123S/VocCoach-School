@@ -1,9 +1,11 @@
-import { liczbaOdpowiedziDzisiaj } from '../storage.js'
+import { liczbaOdpowiedziDzisiaj, slowaJezyka } from '../storage.js'
 import ZestawyStartowe from '../components/ZestawyStartowe.jsx'
+import PrzelacznikJezyka from '../components/PrzelacznikJezyka.jsx'
 
-function Home({ dane, teksty, onIdz, onDodajZestaw }) {
-  const uczeSie = dane.slowa.filter((slowo) => slowo.nauczoneData === null).length
-  const nauczone = dane.slowa.filter((slowo) => slowo.nauczoneData !== null).length
+function Home({ dane, teksty, jezykNauki, onZmienJezykNauki, onIdz, onDodajZestaw }) {
+  const slowa = slowaJezyka(dane, jezykNauki)
+  const uczeSie = slowa.filter((slowo) => slowo.nauczoneData === null).length
+  const nauczone = slowa.filter((slowo) => slowo.nauczoneData !== null).length
   const dzis = liczbaOdpowiedziDzisiaj(dane)
 
   const statystyki = [
@@ -13,18 +15,18 @@ function Home({ dane, teksty, onIdz, onDodajZestaw }) {
   ]
 
   let przyciski = null
-  if (dane.slowa.length === 0) {
+  if (slowa.length === 0) {
     przyciski = (
       <div className="karta">
         <p>{teksty.brakSlow}</p>
-        <ZestawyStartowe teksty={teksty} onDodajZestaw={onDodajZestaw} />
         <button
           type="button"
-          className="btn btn-primary btn-lg w-100 mt-2"
+          className="btn btn-primary btn-lg w-100 mb-2"
           onClick={() => onIdz('dodaj')}
         >
           {teksty.dodajSlowo}
         </button>
+        <ZestawyStartowe teksty={teksty} jezyk={jezykNauki} onDodajZestaw={onDodajZestaw} />
       </div>
     )
   } else {
@@ -70,6 +72,8 @@ function Home({ dane, teksty, onIdz, onDodajZestaw }) {
         {teksty.czesc}, {dane.profil.imie}! 👋
       </h1>
       <p className="text-secondary">{teksty.podtytul}</p>
+
+      <PrzelacznikJezyka teksty={teksty} jezyk={jezykNauki} onZmien={onZmienJezykNauki} />
 
       <div className="row g-2 mb-3">
         {statystyki.map((statystyka) => (

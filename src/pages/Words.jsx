@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { usunSlowo } from '../storage.js'
+import { slowaJezyka, usunSlowo } from '../storage.js'
 import { LIMIT_NAUCZONE } from '../practice.js'
 import Naglowek from '../components/Naglowek.jsx'
 import PasekPostepu from '../components/PasekPostepu.jsx'
+import PrzelacznikJezyka from '../components/PrzelacznikJezyka.jsx'
 
-function Words({ dane, teksty, onZmien, onDodaj, onEdytuj }) {
+function Words({ dane, teksty, jezykNauki, onZmienJezykNauki, onZmien, onDodaj, onEdytuj }) {
+  const slowaWJezyku = slowaJezyka(dane, jezykNauki)
   const [zakladka, setZakladka] = useState('uczeSie')
 
   function usun(slowo) {
@@ -16,9 +18,9 @@ function Words({ dane, teksty, onZmien, onDodaj, onEdytuj }) {
 
   let lista = []
   if (zakladka === 'uczeSie') {
-    lista = dane.slowa.filter((slowo) => slowo.nauczoneData === null)
+    lista = slowaWJezyku.filter((slowo) => slowo.nauczoneData === null)
   } else {
-    lista = dane.slowa.filter((slowo) => slowo.nauczoneData !== null)
+    lista = slowaWJezyku.filter((slowo) => slowo.nauczoneData !== null)
   }
 
   let klasaUczeSie = 'nav-link'
@@ -78,6 +80,7 @@ function Words({ dane, teksty, onZmien, onDodaj, onEdytuj }) {
   return (
     <div>
       <Naglowek tytul={teksty.slowka} onWroc={null} />
+      <PrzelacznikJezyka teksty={teksty} jezyk={jezykNauki} onZmien={onZmienJezykNauki} />
 
       <ul className="nav nav-tabs nav-fill mb-3">
         <li className="nav-item">

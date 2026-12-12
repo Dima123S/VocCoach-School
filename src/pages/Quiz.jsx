@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { dodajOdpowiedzDzisiaj } from '../storage.js'
+import { dodajOdpowiedzDzisiaj, slowaJezyka } from '../storage.js'
 import { DLUGOSC_SESJI, wybierzOpcje, wybierzSlowo, zamienNaLuke } from '../practice.js'
 import Naglowek from '../components/Naglowek.jsx'
 import PasekPostepu from '../components/PasekPostepu.jsx'
@@ -7,9 +7,11 @@ import Ocena from '../components/Ocena.jsx'
 import BrakSlow from '../components/BrakSlow.jsx'
 import PodsumowanieSesji from '../components/PodsumowanieSesji.jsx'
 
-function Quiz({ dane, teksty, onZmien, onIdz, onDodajZestaw }) {
+function Quiz({ dane, teksty, jezykNauki, onZmien, onIdz, onDodajZestaw }) {
+  const slowaWJezyku = slowaJezyka(dane, jezykNauki)
+
   function utworzZadanie(poprzednieId) {
-    const wylosowane = wybierzSlowo(dane.slowa, poprzednieId)
+    const wylosowane = wybierzSlowo(slowaWJezyku, poprzednieId)
     if (wylosowane === null) {
       return null
     }
@@ -40,7 +42,8 @@ function Quiz({ dane, teksty, onZmien, onIdz, onDodajZestaw }) {
         <Naglowek tytul={teksty.latwyTest} onWroc={() => onIdz('home')} />
         <BrakSlow
           teksty={teksty}
-          liczbaSlow={dane.slowa.length}
+          jezyk={jezykNauki}
+          liczbaSlow={slowaWJezyku.length}
           onDodajSlowo={() => onIdz('dodaj')}
           onDodajZestaw={onDodajZestaw}
         />
@@ -116,7 +119,10 @@ function Quiz({ dane, teksty, onZmien, onIdz, onDodajZestaw }) {
 
       <div className="karta">
         <div className="d-flex justify-content-between mb-3">
-          <h2 className="h6 mb-0">{teksty.wybierzPoprawneSlowo}</h2>
+          <h2 className="h6 mb-0">
+            {teksty.wybierzPoprawneSlowo}{' '}
+            <span className="etykieta-jezyka">{jezykNauki.toUpperCase()}</span>
+          </h2>
           <span className="small text-secondary">
             {teksty.pytanie} {numerPytania}/{DLUGOSC_SESJI}
           </span>

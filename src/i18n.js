@@ -51,6 +51,7 @@ const polski = {
 
   edytujSlowo: 'Edytuj słowo',
   jezykSlowa: 'Język słowa',
+  jezykNauki: 'Uczę się:',
   slowo: 'Słowo',
   znajdzPrzyklad: 'Znajdź przykład',
   szukam: 'Szukam...',
@@ -140,6 +141,7 @@ const angielski = {
 
   edytujSlowo: 'Edit word',
   jezykSlowa: 'Word language',
+  jezykNauki: 'Learning:',
   slowo: 'Word',
   znajdzPrzyklad: 'Find an example',
   szukam: 'Searching...',

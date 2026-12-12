@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { dodajSlowo, zmienSlowo } from '../storage.js'
+import { dodajSlowo, ustawJezykNauki, zmienSlowo } from '../storage.js'
 import { zawieraSlowo } from '../practice.js'
 import { znajdzPrzyklady } from '../examples.js'
 import Naglowek from '../components/Naglowek.jsx'
 
-function AddWord({ dane, teksty, edytowane, onZmien, onGotowe }) {
+function AddWord({ dane, teksty, jezykNauki, edytowane, onZmien, onGotowe }) {
   let poczatkoweSlowo = ''
-  let poczatkowyJezyk = 'en'
+  let poczatkowyJezyk = jezykNauki
   let poczatkoweZdanie = ''
   let tytul = teksty.dodajSlowo
   if (edytowane !== null) {
@@ -47,6 +47,14 @@ function AddWord({ dane, teksty, edytowane, onZmien, onGotowe }) {
     setSzukanie(false)
   }
 
+  function wybierzPrzyklad(przyklad) {
+    setZdanie(przyklad.zdanie)
+    if (przyklad.forma !== '') {
+      setSlowo(przyklad.forma)
+    }
+    setBlad('')
+  }
+
   function handleSubmit(e) {
     e.preventDefault()
 
@@ -64,9 +72,11 @@ function AddWord({ dane, teksty, edytowane, onZmien, onGotowe }) {
     }
 
     if (edytowane === null) {
-      onZmien(dodajSlowo(dane, slowo.trim(), jezyk, zdanie.trim()))
+      onZmien(ustawJezykNauki(dodajSlowo(dane, slowo.trim(), jezyk, zdanie.trim()), jezyk))
     } else {
-      onZmien(zmienSlowo(dane, edytowane.id, slowo.trim(), jezyk, zdanie.trim()))
+      onZmien(
+        ustawJezykNauki(zmienSlowo(dane, edytowane.id, slowo.trim(), jezyk, zdanie.trim()), jezyk),
+      )
     }
     onGotowe()
   }
@@ -97,17 +107,17 @@ function AddWord({ dane, teksty, edytowane, onZmien, onGotowe }) {
         <div className="list-group">
           {przyklady.map((przyklad) => {
             let klasa = 'list-group-item list-group-item-action'
-            if (przyklad === zdanie) {
+            if (przyklad.zdanie === zdanie) {
               klasa = 'list-group-item list-group-item-action active'
             }
             return (
               <button
-                key={przyklad}
+                key={przyklad.zdanie}
                 type="button"
                 className={klasa}
-                onClick={() => setZdanie(przyklad)}
+                onClick={() => wybierzPrzyklad(przyklad)}
               >
-                {przyklad}
+                {przyklad.zdanie}
               </button>
             )
           })}

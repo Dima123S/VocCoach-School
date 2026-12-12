@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { zapiszOdpowiedz } from '../storage.js'
+import { slowaJezyka, zapiszOdpowiedz } from '../storage.js'
 import {
   DLUGOSC_SESJI,
   LIMIT_NAUCZONE,
@@ -13,9 +13,11 @@ import Ocena from '../components/Ocena.jsx'
 import BrakSlow from '../components/BrakSlow.jsx'
 import PodsumowanieSesji from '../components/PodsumowanieSesji.jsx'
 
-function Practice({ dane, teksty, onZmien, onIdz, onDodajZestaw }) {
+function Practice({ dane, teksty, jezykNauki, onZmien, onIdz, onDodajZestaw }) {
+  const slowaWJezyku = slowaJezyka(dane, jezykNauki)
+
   function losujId(poprzednieId) {
-    const wylosowane = wybierzSlowo(dane.slowa, poprzednieId)
+    const wylosowane = wybierzSlowo(slowaWJezyku, poprzednieId)
     if (wylosowane === null) {
       return null
     }
@@ -46,7 +48,8 @@ function Practice({ dane, teksty, onZmien, onIdz, onDodajZestaw }) {
         <Naglowek tytul={teksty.cwicz} onWroc={() => onIdz('home')} />
         <BrakSlow
           teksty={teksty}
-          liczbaSlow={dane.slowa.length}
+          jezyk={jezykNauki}
+          liczbaSlow={slowaWJezyku.length}
           onDodajSlowo={() => onIdz('dodaj')}
           onDodajZestaw={onDodajZestaw}
         />
@@ -132,7 +135,9 @@ function Practice({ dane, teksty, onZmien, onIdz, onDodajZestaw }) {
 
       <form key={numerPytania} className="karta" onSubmit={handleSubmit}>
         <div className="d-flex justify-content-between mb-3">
-          <h2 className="h6 mb-0">{teksty.uzupelnijZdanie}</h2>
+          <h2 className="h6 mb-0">
+            {teksty.uzupelnijZdanie} <span className="etykieta-jezyka">{jezykNauki.toUpperCase()}</span>
+          </h2>
           <span className="small text-secondary">
             {teksty.pytanie} {numerPytania}/{DLUGOSC_SESJI}
           </span>
