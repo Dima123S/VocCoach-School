@@ -90,6 +90,7 @@ function About({ dane, teksty, onZmien, onZmienJezyk }) {
 
       <div className="karta my-3">
         <h2 className="h6">{teksty.malaWersja}</h2>
+        <p className="mb-1 fw-semibold">{teksty.autor}</p>
         <p className="mb-1">{teksty.stos}</p>
         <a href="https://github.com/Dima123S/VocCoach-School" target="_blank" rel="noreferrer">
           {teksty.kod}

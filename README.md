@@ -2,6 +2,8 @@
 
 Mała aplikacja do nauki słówek angielskich i polskich. Projekt szkolny, uproszczona wersja większego VocCoach.
 
+**Autor:** Dmytro Sytnyk
+
 ## Główna idea
 
 Słówka uczymy się w zdaniach, a nie z suchych list. Każde słowo ma własne zdanie, w którym jest ukryte w luce. Uczeń wpisuje je z pamięci, zamiast tylko czytać „słowo — tłumaczenie”. Po 10 poprawnych odpowiedziach słowo jest nauczone.
