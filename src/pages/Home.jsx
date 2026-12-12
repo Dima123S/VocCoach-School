@@ -39,10 +39,24 @@ function Home({ dane, teksty, onIdz, onDodajZestaw }) {
         </button>
         <button
           type="button"
-          className="btn btn-outline-primary btn-lg w-100"
+          className="btn btn-outline-primary btn-lg w-100 mb-2"
           onClick={() => onIdz('test')}
         >
           {teksty.latwyTest}
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline-primary btn-lg w-100 mb-2"
+          onClick={() => onIdz('dodaj')}
+        >
+          {teksty.dodajSlowo}
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline-secondary btn-lg w-100"
+          onClick={() => onIdz('slowka')}
+        >
+          {teksty.nawigacjaSlowka}
         </button>
       </div>
     )

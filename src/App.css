@@ -183,6 +183,24 @@ body {
   font-weight: 600;
 }
 
+@media (min-width: 768px) {
+  .dolna-nawigacja {
+    top: 0;
+    bottom: auto;
+    border-top: 0;
+    border-bottom: 1px solid #e5e7ef;
+    box-shadow: 0 2px 10px rgba(30, 35, 70, 0.06);
+  }
+
+  .kolumna {
+    padding: 88px 16px 40px;
+  }
+
+  .przycisk-plus {
+    bottom: 32px;
+  }
+}
+
 .ikona-nawigacji {
   display: block;
   font-size: 1.3rem;
