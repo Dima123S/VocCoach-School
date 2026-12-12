@@ -6,6 +6,7 @@ import PasekPostepu from '../components/PasekPostepu.jsx'
 import Ocena from '../components/Ocena.jsx'
 import BrakSlow from '../components/BrakSlow.jsx'
 import PodsumowanieSesji from '../components/PodsumowanieSesji.jsx'
+import Kontekst from '../components/Kontekst.jsx'
 
 function Quiz({ dane, teksty, jezykNauki, onZmien, onIdz, onDodajZestaw }) {
   const slowaWJezyku = slowaJezyka(dane, jezykNauki)
@@ -129,6 +130,8 @@ function Quiz({ dane, teksty, jezykNauki, onZmien, onIdz, onDodajZestaw }) {
         </div>
 
         <p className="zdanie-z-luka">{zamienNaLuke(slowo.zdanie, slowo.slowo)}</p>
+
+        <Kontekst teksty={teksty} opis={slowo.opis} />
 
         {zadanie.opcje.map((opcja) => {
           let klasa = 'form-check opcja-testu'

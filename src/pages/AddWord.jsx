@@ -8,16 +8,19 @@ function AddWord({ dane, teksty, jezykNauki, edytowane, onZmien, onGotowe }) {
   let poczatkoweSlowo = ''
   let poczatkowyJezyk = jezykNauki
   let poczatkoweZdanie = ''
+  let poczatkowyOpis = ''
   let tytul = teksty.dodajSlowo
   if (edytowane !== null) {
     poczatkoweSlowo = edytowane.slowo
     poczatkowyJezyk = edytowane.jezyk
     poczatkoweZdanie = edytowane.zdanie
+    poczatkowyOpis = edytowane.opis
     tytul = teksty.edytujSlowo
   }
 
   const [jezyk, setJezyk] = useState(poczatkowyJezyk)
   const [slowo, setSlowo] = useState(poczatkoweSlowo)
+  const [opis, setOpis] = useState(poczatkowyOpis)
   const [zdanie, setZdanie] = useState(poczatkoweZdanie)
   const [przyklady, setPrzyklady] = useState([])
   const [szukanie, setSzukanie] = useState(false)
@@ -35,11 +38,14 @@ function AddWord({ dane, teksty, jezykNauki, edytowane, onZmien, onGotowe }) {
     setPrzyklady([])
 
     try {
-      const znalezione = await znajdzPrzyklady(slowo, jezyk)
-      if (znalezione.length === 0) {
+      const wynik = await znajdzPrzyklady(slowo, jezyk)
+      if (wynik.przyklady.length === 0) {
         setKomunikatPrzykladow(teksty.brakPrzykladow)
       }
-      setPrzyklady(znalezione)
+      setPrzyklady(wynik.przyklady)
+      if (opis.trim() === '' && wynik.opis !== '') {
+        setOpis(wynik.opis)
+      }
     } catch {
       setKomunikatPrzykladow(teksty.bladSieci)
     }
@@ -62,6 +68,10 @@ function AddWord({ dane, teksty, jezykNauki, edytowane, onZmien, onGotowe }) {
       setBlad(teksty.bladPusteSlowo)
       return
     }
+    if (opis.trim() === '') {
+      setBlad(teksty.bladPustyOpis)
+      return
+    }
     if (zdanie.trim() === '') {
       setBlad(teksty.bladPusteZdanie)
       return
@@ -72,10 +82,15 @@ function AddWord({ dane, teksty, jezykNauki, edytowane, onZmien, onGotowe }) {
     }
 
     if (edytowane === null) {
-      onZmien(ustawJezykNauki(dodajSlowo(dane, slowo.trim(), jezyk, zdanie.trim()), jezyk))
+      onZmien(
+        ustawJezykNauki(dodajSlowo(dane, slowo.trim(), jezyk, zdanie.trim(), opis.trim()), jezyk),
+      )
     } else {
       onZmien(
-        ustawJezykNauki(zmienSlowo(dane, edytowane.id, slowo.trim(), jezyk, zdanie.trim()), jezyk),
+        ustawJezykNauki(
+          zmienSlowo(dane, edytowane.id, slowo.trim(), jezyk, zdanie.trim(), opis.trim()),
+          jezyk,
+        ),
       )
     }
     onGotowe()
@@ -162,6 +177,20 @@ function AddWord({ dane, teksty, jezykNauki, edytowane, onZmien, onGotowe }) {
             value={slowo}
             onChange={(e) => setSlowo(e.target.value)}
           />
+        </div>
+
+        <div className="mb-3">
+          <label htmlFor="opis" className="form-label">
+            {teksty.opis}
+          </label>
+          <input
+            id="opis"
+            className="form-control"
+            placeholder={teksty.placeholderOpis}
+            value={opis}
+            onChange={(e) => setOpis(e.target.value)}
+          />
+          <div className="form-text">{teksty.podpowiedzOpis}</div>
         </div>
 
         <button

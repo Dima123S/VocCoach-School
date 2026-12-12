@@ -40,12 +40,19 @@ function Words({ dane, teksty, jezykNauki, onZmienJezykNauki, onZmien, onDodaj, 
       if (postep > LIMIT_NAUCZONE) {
         postep = LIMIT_NAUCZONE
       }
+
+      let opisBox = null
+      if (slowo.opis !== '') {
+        opisBox = <div className="small text-secondary mt-1">{slowo.opis}</div>
+      }
+
       return (
         <div className="karta mb-2" key={slowo.id}>
           <div className="d-flex justify-content-between align-items-start">
             <div>
               <div className="fw-semibold fs-5">{slowo.slowo}</div>
               <span className="etykieta-jezyka">{slowo.jezyk.toUpperCase()}</span>
+              {opisBox}
             </div>
             <div className="d-flex gap-1">
               <button

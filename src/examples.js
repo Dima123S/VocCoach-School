@@ -2,6 +2,30 @@ import { zawieraSlowo } from './practice.js'
 
 const MAKSIMUM_PRZYKLADOW = 5
 const MAKSYMALNA_DLUGOSC = 140
+const MAKSYMALNA_DLUGOSC_OPISU = 90
+
+function skrocOpis(tekst) {
+  const czysty = tekst.trim()
+  if (czysty.length <= MAKSYMALNA_DLUGOSC_OPISU) {
+    return czysty
+  }
+  return czysty.slice(0, MAKSYMALNA_DLUGOSC_OPISU - 1).trim() + '…'
+}
+
+function opisAngielski(odpowiedz) {
+  for (let i = 0; i < odpowiedz.length; i = i + 1) {
+    const znaczenia = odpowiedz[i].meanings
+    for (let j = 0; j < znaczenia.length; j = j + 1) {
+      const definicje = znaczenia[j].definitions
+      for (let k = 0; k < definicje.length; k = k + 1) {
+        if (typeof definicje[k].definition === 'string' && definicje[k].definition.trim() !== '') {
+          return skrocOpis(definicje[k].definition)
+        }
+      }
+    }
+  }
+  return ''
+}
 
 function przykladyAngielskie(odpowiedz) {
   const zdania = []
@@ -58,6 +82,26 @@ function fragmentPolski(tekst) {
   return tekst.slice(poczatek, nastepny)
 }
 
+function opisPolski(tekst) {
+  const linie = fragmentPolski(tekst).split('\n')
+  let wZnaczeniach = false
+  for (let i = 0; i < linie.length; i = i + 1) {
+    const linia = linie[i].trim()
+    if (linia === '{{znaczenia}}') {
+      wZnaczeniach = true
+    } else if (linia.startsWith('{{') === true) {
+      wZnaczeniach = false
+    } else if (wZnaczeniach === true && linia.startsWith(':') === true) {
+      const bezNumeru = linia.replace(/^:\s*(\([^)]*\)\s*)?/, '')
+      const opis = zamienLinki(bezNumeru)
+      if (opis !== '') {
+        return skrocOpis(opis)
+      }
+    }
+  }
+  return ''
+}
+
 function przykladyPolskie(tekst, slowo) {
   const wyniki = []
   const linie = fragmentPolski(tekst).split('\n')
@@ -99,10 +143,13 @@ async function pobierzAngielskie(szukane, slowo) {
   const adres = 'https://api.dictionaryapi.dev/api/v2/entries/en/' + szukane
   const odpowiedz = await fetch(adres)
   if (odpowiedz.ok === false) {
-    return []
+    return { przyklady: [], opis: '' }
   }
   const dane = await odpowiedz.json()
-  return wybierzZdania(przykladyAngielskie(dane), slowo)
+  return {
+    przyklady: wybierzZdania(przykladyAngielskie(dane), slowo),
+    opis: opisAngielski(dane),
+  }
 }
 
 async function pobierzPolskie(szukane, slowo) {
@@ -112,16 +159,19 @@ async function pobierzPolskie(szukane, slowo) {
     szukane
   const odpowiedz = await fetch(adres)
   if (odpowiedz.ok === false) {
-    return []
+    return { przyklady: [], opis: '' }
   }
   const dane = await odpowiedz.json()
   const strony = Object.values(dane.query.pages)
   const strona = strony[0]
   if (strona.revisions === undefined) {
-    return []
+    return { przyklady: [], opis: '' }
   }
   const tekst = strona.revisions[0].slots.main['*']
-  return wybierzZdania(przykladyPolskie(tekst, slowo), slowo)
+  return {
+    przyklady: wybierzZdania(przykladyPolskie(tekst, slowo), slowo),
+    opis: opisPolski(tekst),
+  }
 }
 
 export async function znajdzPrzyklady(slowo, jezyk) {

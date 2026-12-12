@@ -59,8 +59,38 @@ export function odczytajDane(tekst) {
     dzienne = obiekt.dzienne
   }
 
-  const slowa = obiekt.slowa.filter(czyPoprawneSlowo)
+  const slowa = []
+  for (let i = 0; i < obiekt.slowa.length; i = i + 1) {
+    const slowo = obiekt.slowa[i]
+    if (czyPoprawneSlowo(slowo) === true) {
+      let opis = ''
+      if (typeof slowo.opis === 'string') {
+        opis = slowo.opis
+      }
+      slowa.push({ ...slowo, opis: opis })
+    }
+  }
   return { profil: profil, slowa: slowa, dzienne: dzienne }
+}
+
+function uzupelnijOpisyZeZestawow(dane) {
+  const slowa = []
+  for (let i = 0; i < dane.slowa.length; i = i + 1) {
+    const slowo = dane.slowa[i]
+    if (slowo.opis !== '') {
+      slowa.push(slowo)
+    } else {
+      let opis = ''
+      const zestaw = zestawy[slowo.jezyk]
+      for (let j = 0; j < zestaw.length; j = j + 1) {
+        if (zestaw[j].slowo.toLowerCase() === slowo.slowo.toLowerCase()) {
+          opis = zestaw[j].opis
+        }
+      }
+      slowa.push({ ...slowo, opis: opis })
+    }
+  }
+  return { ...dane, slowa: slowa }
 }
 
 export function wczytaj() {
@@ -72,7 +102,7 @@ export function wczytaj() {
   if (dane === null) {
     return pusteDane()
   }
-  return dane
+  return uzupelnijOpisyZeZestawow(dane)
 }
 
 export function zapisz(dane) {
@@ -112,12 +142,13 @@ export function ustawJezykNauki(dane, jezykNauki) {
   return { ...dane, profil: { ...dane.profil, jezykNauki: jezykNauki } }
 }
 
-function noweSlowo(slowo, jezyk, zdanie, numer) {
+function noweSlowo(slowo, jezyk, zdanie, opis, numer) {
   return {
     id: 'w' + Date.now() + '-' + numer,
     slowo: slowo,
     jezyk: jezyk,
     zdanie: zdanie,
+    opis: opis,
     poprawne: 0,
     bledne: 0,
     nauczoneData: null,
@@ -125,17 +156,17 @@ function noweSlowo(slowo, jezyk, zdanie, numer) {
   }
 }
 
-export function dodajSlowo(dane, slowo, jezyk, zdanie) {
-  const nowe = noweSlowo(slowo, jezyk, zdanie, 0)
+export function dodajSlowo(dane, slowo, jezyk, zdanie, opis) {
+  const nowe = noweSlowo(slowo, jezyk, zdanie, opis, 0)
   return { ...dane, slowa: [...dane.slowa, nowe] }
 }
 
-export function zmienSlowo(dane, id, slowo, jezyk, zdanie) {
+export function zmienSlowo(dane, id, slowo, jezyk, zdanie, opis) {
   function podmien(stare) {
     if (stare.id !== id) {
       return stare
     }
-    return { ...stare, slowo: slowo, jezyk: jezyk, zdanie: zdanie }
+    return { ...stare, slowo: slowo, jezyk: jezyk, zdanie: zdanie, opis: opis }
   }
   return { ...dane, slowa: dane.slowa.map(podmien) }
 }
@@ -152,7 +183,7 @@ export function dodajZestaw(dane, jezyk) {
       (slowo) => slowo.jezyk === jezyk && slowo.slowo.toLowerCase() === zestaw[i].slowo.toLowerCase(),
     )
     if (istnieje === false) {
-      nowe.push(noweSlowo(zestaw[i].slowo, jezyk, zestaw[i].zdanie, i))
+      nowe.push(noweSlowo(zestaw[i].slowo, jezyk, zestaw[i].zdanie, zestaw[i].opis, i))
     }
   }
   return { ...dane, slowa: [...dane.slowa, ...nowe] }
